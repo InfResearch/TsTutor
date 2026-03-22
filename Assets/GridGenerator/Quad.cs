@@ -1,0 +1,42 @@
+﻿using System.Collections.Generic;
+
+public class Quad
+{
+    public readonly Vertex_Hex a;
+    public readonly Vertex_Hex b;
+    public readonly Vertex_Hex c;
+    public readonly Vertex_Hex d;
+
+    public readonly Edge ab;
+    public readonly Edge bc;
+    public readonly Edge cd;
+    public readonly Edge ad;
+
+    public readonly Vertex_QuadCenter center;
+
+    public Quad(Vertex_Hex a, Vertex_Hex b, Vertex_Hex c, Vertex_Hex d, List<Vertex_Center> centers, List<Edge> edges, List<Quad> quads)
+    {
+        this.a = a;
+        this.b = b;
+        this.c = c;
+        this.d = d;
+
+        ab = Edge.FindEdge(a, b, edges);
+        bc = Edge.FindEdge(b, c, edges);
+        cd = Edge.FindEdge(c, d, edges);
+        ad = Edge.FindEdge(a, d, edges);
+
+        center = new Vertex_QuadCenter(this);
+        centers.Add(center);
+
+        quads.Add(this);
+    }
+
+    public void Subdivide(List<SubQuad> subquads)
+    {
+        SubQuad quad_a = new SubQuad(a, ab.mid, center, ad.mid, subquads);
+        SubQuad quad_b = new SubQuad(b, bc.mid, center, ab.mid, subquads);
+        SubQuad quad_c = new SubQuad(c, cd.mid, center, bc.mid, subquads);
+        SubQuad quad_d = new SubQuad(d, ad.mid, center, cd.mid, subquads);
+    }
+}
