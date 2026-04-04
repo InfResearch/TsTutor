@@ -8,10 +8,22 @@ public class Vertex
     public Vector3 initialPosition;
     public Vector3 currentPosition;
     public Vector3 offset = Vector3.zero;
+    public List<Vertex_Y> vertex_Ys = new List<Vertex_Y>();
+    public bool isBoundary;
 
     public void Relax()
     {
         currentPosition = initialPosition + offset;
+    }
+
+    public void BoundaryCheck()
+    {
+        // 判断是否为边缘Hex
+        bool isBoundaryHex = this is Vertex_Hex && ((Vertex_Hex)this).coord.radius == Grid.radius;
+
+        // 判断是否为边缘Mid
+        bool isBoundaryMid = this is Vertex_Mid && ((Vertex_Mid)this).edge.hexes.ToArray()[0].coord.radius == Grid.radius && ((Vertex_Mid)this).edge.hexes.ToArray()[1].coord.radius == Grid.radius;
+        isBoundary = isBoundaryHex || isBoundaryMid;
     }
 }
 
@@ -20,6 +32,7 @@ public class Coord
     public readonly int q;
     public readonly int r;
     public readonly int s;
+    public readonly int radius;
     public readonly Vector3 worldPosition;
 
     public Coord(int q, int r, int s)
@@ -27,6 +40,7 @@ public class Coord
         this.q = q;
         this.r = r;
         this.s = s;
+        this.radius = Mathf.Max(Mathf.Abs(q), Mathf.Abs(r), Mathf.Abs(s));
         worldPosition = WorldPosition();
     }
 
@@ -129,8 +143,11 @@ public class Vertex_Hex : Vertex
 
 public class Vertex_Mid : Vertex
 {
+    public readonly Edge edge;
+
     public Vertex_Mid(Edge edge, List<Vertex_Mid> mids)
     {
+        this.edge = edge;
         Vertex_Hex a = edge.hexes.ToArray()[0];
         Vertex_Hex b = edge.hexes.ToArray()[1];
 
@@ -159,5 +176,22 @@ public class Vertex_QuadCenter : Vertex_Center
     {
         initialPosition = (quad.a.initialPosition + quad.b.initialPosition + quad.c.initialPosition + quad.d.initialPosition) / 4;
         currentPosition = initialPosition;
+    }
+}
+
+public class Vertex_Y
+{
+    public readonly Vertex vertex;
+    public readonly int y;
+    public readonly Vector3 worldPosition;
+    public readonly bool isBoundary;
+    public bool isActive;
+
+    public Vertex_Y(Vertex vertex, int y)
+    {
+        this.vertex = vertex;
+        this.y = y;
+        isBoundary = vertex.isBoundary || y == Grid.height || y == 0;
+        worldPosition = vertex.currentPosition + Vector3.up * (y * Grid.cellSize);
     }
 }

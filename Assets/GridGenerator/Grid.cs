@@ -3,20 +3,24 @@
 public class Grid
 {
     public static int radius;
+    public static int height;
     public static float cellSize;
+    public static float cellHeight;
     public readonly List<Vertex_Hex> hexes = new List<Vertex_Hex>();
     public readonly List<Vertex_Mid> mids = new List<Vertex_Mid>();
     public readonly List<Vertex_Center> centers = new List<Vertex_Center>();
-    public readonly List<Vertex> Vertices = new List<Vertex>();
+    public readonly List<Vertex> vertices = new List<Vertex>();
     public readonly List<Edge> edges = new List<Edge>();
     public readonly List<Triangle> triangles = new List<Triangle>();
     public readonly List<Quad> quads = new List<Quad>();
     public readonly List<SubQuad> subQuads = new List<SubQuad>();
 
-    public Grid(int radius, float cellSize, int relaxTimes)
+    public Grid(int radius, int height, float cellSize, float cellHeight, int relaxTimes)
     {
         Grid.radius = radius;
+        Grid.height = height;
         Grid.cellSize = cellSize;
+        Grid.cellHeight = cellHeight;
         Vertex_Hex.Hex(hexes, radius);
         Triangle.Triangle_Hex(hexes, mids, centers, edges, triangles);
         while (Triangle.HasNeighborTriangles(triangles))
@@ -24,9 +28,9 @@ public class Grid
             Triangle.RandomlyMergeTriangles(mids, centers, edges, triangles, quads);
         }
 
-        Vertices.AddRange(hexes);
-        Vertices.AddRange(mids);
-        Vertices.AddRange(centers);
+        vertices.AddRange(hexes);
+        vertices.AddRange(mids);
+        vertices.AddRange(centers);
 
         foreach (var triangle in triangles)
         {
@@ -45,9 +49,26 @@ public class Grid
                 subQuad.CalculateRelaxOffset();
             }
 
-            foreach (var vertex in Vertices)
+            foreach (var vertex in vertices)
             {
                 vertex.Relax();
+            }
+        }
+
+        foreach (var vertex in vertices)
+        {
+            vertex.BoundaryCheck();
+            for (int i = 0; i < Grid.height + 1; i++)
+            {
+                vertex.vertex_Ys.Add(new Vertex_Y(vertex, i));
+            }
+        }
+
+        foreach (var subQuad in subQuads)
+        {
+            for (int i = 0; i < Grid.height; i++)
+            {
+                subQuad.subQuad_Cubes.Add(new SubQuad_Cube(subQuad, i));
             }
         }
     }
