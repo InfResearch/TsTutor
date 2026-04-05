@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+﻿using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 public class GridGenerator : MonoBehaviour
@@ -19,7 +20,7 @@ public class GridGenerator : MonoBehaviour
     public int relaxTimes = 1;
 
     [SerializeField]
-    private ModuleLibrary moduleLibrary;
+    public ModuleLibrary moduleLibrary;
 
     [SerializeField]
     private Material moduleMaterial;
@@ -28,9 +29,14 @@ public class GridGenerator : MonoBehaviour
     public Transform deleteSphere;
 
     private Grid grid;
+    public List<Slot> slots;
+    private WorldMaster worldMaster;
+    private WaveFunctionCollapse waveFunctionCollapse;
 
     private void Awake()
     {
+        worldMaster = GetComponentInParent<WorldMaster>();
+        waveFunctionCollapse = worldMaster.waveFunctionCollapse;
         grid = new Grid(radius, height, cellSize, cellHeight, relaxTimes);
         moduleLibrary = Instantiate(moduleLibrary);
     }
@@ -89,7 +95,11 @@ public class GridGenerator : MonoBehaviour
 
                 Slot slot = slot_GameObject.GetComponent<Slot>();
                 slot.Initialize(moduleLibrary, subQuad_Cube, moduleMaterial);
+                slots.Add(slot);
                 slot.UpdateModule(slot.possibleModules[0]);
+
+                waveFunctionCollapse.resetSlots.Add(slot);
+                waveFunctionCollapse.cur_collapseSlots.Add(slot);
             }
         }
         else
@@ -97,13 +107,33 @@ public class GridGenerator : MonoBehaviour
             Slot slot = slot_GameObject.GetComponent<Slot>();
             if (subQuad_Cube.bit == "00000000" || subQuad_Cube.bit == "11111111")
             {
+                slots.Remove(slot);
+                if (waveFunctionCollapse.resetSlots.Contains(slot))
+                {
+                    waveFunctionCollapse.resetSlots.Remove(slot);
+                }
+
+                if (waveFunctionCollapse.cur_collapseSlots.Contains(slot))
+                {
+                    waveFunctionCollapse.cur_collapseSlots.Remove(slot);
+                }
+
                 Destroy(slot_GameObject);
                 Resources.UnloadUnusedAssets();
             }
             else
             {
-                slot.ResetPossibleModules(moduleLibrary);
+                slot.ResetSlot(moduleLibrary);
                 slot.UpdateModule(slot.possibleModules[0]);
+
+                if (!waveFunctionCollapse.resetSlots.Contains(slot))
+                {
+                    waveFunctionCollapse.resetSlots.Add(slot);
+                }
+                if (!waveFunctionCollapse.cur_collapseSlots.Contains(slot))
+                {
+                    waveFunctionCollapse.cur_collapseSlots.Add(slot);
+                }
             }
         }
     }

@@ -17,6 +17,7 @@ public enum RaycastHitType
 public class Clicker : MonoBehaviour
 {
     private GridGenerator gridGenerator;
+    private WaveFunctionCollapse waveFunctionCollapse;
     private ColliderSystem colliderSystem;
     private SlotColliderSystem slotColliderSystem;
 
@@ -44,6 +45,7 @@ public class Clicker : MonoBehaviour
         gridGenerator = GetComponentInParent<WorldMaster>().gridGenerator;
         colliderSystem = GetComponentInParent<WorldMaster>().colliderSystem;
         slotColliderSystem = colliderSystem.GetSlotColliderSystem();
+        waveFunctionCollapse = GetComponentInParent<WorldMaster>().waveFunctionCollapse;
 
         inputActions = new PlayerInputActions();
         inputActions.Build.Enable();
@@ -177,6 +179,7 @@ public class Clicker : MonoBehaviour
         {
             gridGenerator.ToggleSlot(vertex_Y_Target);
             slotColliderSystem.CreateCollider(vertex_Y_Target);
+            waveFunctionCollapse.WFC();
         }
     }
 
@@ -186,6 +189,7 @@ public class Clicker : MonoBehaviour
         {
             gridGenerator.ToggleSlot(vertex_Y_Selected);
             slotColliderSystem.DestroyCollider(vertex_Y_Selected);
+            waveFunctionCollapse.WFC();
         }
     }
     //

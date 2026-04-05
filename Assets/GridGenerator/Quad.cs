@@ -42,7 +42,7 @@ public class Quad
         b.subQuads.Add(quad_b);
         c.subQuads.Add(quad_c);
         d.subQuads.Add(quad_d);
-        
+
         center.subQuads.Add(quad_a);
         center.subQuads.Add(quad_b);
         center.subQuads.Add(quad_c);
@@ -55,5 +55,22 @@ public class Quad
         cd.mid.subQuads.Add(quad_d);
         ad.mid.subQuads.Add(quad_d);
         ad.mid.subQuads.Add(quad_a);
+
+        quad_a.neighbors[1] = quad_b;
+        quad_a.neighborVertices.Add(quad_b, new Vertex[] { ab.mid, center });
+        quad_a.neighbors[2] = quad_d;
+        quad_a.neighborVertices.Add(quad_d, new Vertex[] { ad.mid, center });
+        quad_b.neighbors[1] = quad_c;
+        quad_b.neighborVertices.Add(quad_c, new Vertex[] { bc.mid, center });
+        quad_b.neighbors[2] = quad_a;
+        quad_b.neighborVertices.Add(quad_a, new Vertex[] { ab.mid, center });
+        quad_c.neighbors[1] = quad_d;
+        quad_c.neighborVertices.Add(quad_d, new Vertex[] { cd.mid, center });
+        quad_c.neighbors[2] = quad_b;
+        quad_c.neighborVertices.Add(quad_b, new Vertex[] { bc.mid, center });
+        quad_d.neighbors[1] = quad_a;
+        quad_d.neighborVertices.Add(quad_a, new Vertex[] { ad.mid, center });
+        quad_d.neighbors[2] = quad_c;
+        quad_d.neighborVertices.Add(quad_c, new Vertex[] { cd.mid, center });
     }
 }

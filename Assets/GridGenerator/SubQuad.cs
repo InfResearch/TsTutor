@@ -8,6 +8,8 @@ public class SubQuad
     public readonly Vertex_Center c;
     public readonly Vertex_Mid d;
     public List<SubQuad_Cube> subQuad_Cubes = new List<SubQuad_Cube>();
+    public Dictionary<SubQuad, Vertex[]> neighborVertices = new Dictionary<SubQuad, Vertex[]>();
+    public SubQuad[] neighbors = new SubQuad[4];
 
     public SubQuad(Vertex_Hex a, Vertex_Mid b, Vertex_Center c, Vertex_Mid d, List<SubQuad> subQuads)
     {
@@ -69,13 +71,20 @@ public class SubQuad_Cube
     public readonly int y;
     public readonly Vector3 centerPosition;
     public readonly Vertex_Y[] vertex_Ys = new Vertex_Y[8];
+    public SubQuad_Cube[] neighbors = new SubQuad_Cube[6];
+    public Dictionary<SubQuad_Cube, Vertex_Y[]> neighborVertices = new Dictionary<SubQuad_Cube, Vertex_Y[]>();
+    public bool isActive;
+    public Slot slot;
+    public int index;
     public string bit = "00000000";
     public string pre_bit = "00000000";
 
-    public SubQuad_Cube(SubQuad subQuad, int y)
+    public SubQuad_Cube(SubQuad subQuad, int y, List<SubQuad_Cube> subQuad_Cubes)
     {
         this.subQuad = subQuad;
         this.y = y;
+        subQuad_Cubes.Add(this);
+        index = subQuad.subQuad_Cubes.Count - 1;
         centerPosition = subQuad.GetCenterPosition() + Vector3.up * Grid.cellHeight * (y + 0.5f);
 
         vertex_Ys[0] = subQuad.a.vertex_Ys[y + 1];
@@ -115,5 +124,72 @@ public class SubQuad_Cube
         else result += "0";
 
         bit = result;
+        if (bit == "00000000")
+            isActive = false;
+        else
+            isActive = true;
+    }
+
+    public void NeighborsCheck()
+    {
+        if (subQuad.neighbors[0] != null)
+        {
+            neighbors[0] = subQuad.neighbors[0].subQuad_Cubes[y];
+            neighborVertices.Add(neighbors[0], new Vertex_Y[]
+            {
+                subQuad.neighborVertices[subQuad.neighbors[0]][0].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[0]][1].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[0]][0].vertex_Ys[y + 1],
+                subQuad.neighborVertices[subQuad.neighbors[0]][1].vertex_Ys[y + 1],
+            });
+        }
+
+        if (subQuad.neighbors[1] != null)
+        {
+            neighbors[1] = subQuad.neighbors[1].subQuad_Cubes[y];
+            neighborVertices.Add(neighbors[1], new Vertex_Y[]
+            {
+                subQuad.neighborVertices[subQuad.neighbors[1]][0].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[1]][1].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[1]][0].vertex_Ys[y + 1],
+                subQuad.neighborVertices[subQuad.neighbors[1]][1].vertex_Ys[y + 1],
+            });
+        }
+
+        if (subQuad.neighbors[2] != null)
+        {
+            neighbors[2] = subQuad.neighbors[2].subQuad_Cubes[y];
+            neighborVertices.Add(neighbors[2], new Vertex_Y[]
+            {
+                subQuad.neighborVertices[subQuad.neighbors[2]][0].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[2]][1].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[2]][0].vertex_Ys[y + 1],
+                subQuad.neighborVertices[subQuad.neighbors[2]][1].vertex_Ys[y + 1],
+            });
+        }
+
+        if (subQuad.neighbors[3] != null)
+        {
+            neighbors[3] = subQuad.neighbors[3].subQuad_Cubes[y];
+            neighborVertices.Add(neighbors[3], new Vertex_Y[]
+            {
+                subQuad.neighborVertices[subQuad.neighbors[3]][0].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[3]][1].vertex_Ys[y],
+                subQuad.neighborVertices[subQuad.neighbors[3]][0].vertex_Ys[y + 1],
+                subQuad.neighborVertices[subQuad.neighbors[3]][1].vertex_Ys[y + 1],
+            });
+        }
+
+        if (y < Grid.height - 1)
+        {
+            neighbors[4] = subQuad.subQuad_Cubes[y + 1];
+            neighborVertices.Add(neighbors[4], new Vertex_Y[] { vertex_Ys[4], vertex_Ys[5], vertex_Ys[6], vertex_Ys[7], });
+        }
+
+        if (y > 0)
+        {
+            neighbors[5] = subQuad.subQuad_Cubes[y - 1];
+            neighborVertices.Add(neighbors[5], new Vertex_Y[] { vertex_Ys[0], vertex_Ys[1], vertex_Ys[2], vertex_Ys[3], });
+        }
     }
 }

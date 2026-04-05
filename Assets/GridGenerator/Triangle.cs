@@ -168,7 +168,7 @@ public class Triangle
         a.subQuads.Add(quad_a);
         b.subQuads.Add(quad_b);
         c.subQuads.Add(quad_c);
-        
+
         center.subQuads.Add(quad_a);
         center.subQuads.Add(quad_b);
         center.subQuads.Add(quad_c);
@@ -178,5 +178,18 @@ public class Triangle
         bc.mid.subQuads.Add(quad_c);
         ac.mid.subQuads.Add(quad_c);
         ac.mid.subQuads.Add(quad_a);
+
+        quad_a.neighbors[1] = quad_b;
+        quad_a.neighborVertices.Add(quad_b, new Vertex[] { ab.mid, center });
+        quad_a.neighbors[2] = quad_c;
+        quad_a.neighborVertices.Add(quad_c, new Vertex[] { ac.mid, center });
+        quad_b.neighbors[1] = quad_c;
+        quad_b.neighborVertices.Add(quad_c, new Vertex[] { bc.mid, center });
+        quad_b.neighbors[2] = quad_a;
+        quad_b.neighborVertices.Add(quad_a, new Vertex[] { ab.mid, center });
+        quad_c.neighbors[1] = quad_a;
+        quad_c.neighborVertices.Add(quad_a, new Vertex[] { ac.mid, center });
+        quad_c.neighbors[2] = quad_b;
+        quad_c.neighborVertices.Add(quad_b, new Vertex[] { bc.mid, center });
     }
 }

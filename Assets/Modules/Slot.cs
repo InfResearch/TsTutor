@@ -8,7 +8,10 @@ public class Slot : MonoBehaviour
     public List<Module> possibleModules = new List<Module>();
     public SubQuad_Cube subQuad_Cube;
     public GameObject module;
+    public bool reset;
     public Material material;
+    
+    public Stack<List<Module>> pre_possibleModules = new Stack<List<Module>>();
 
     private void Awake()
     {
@@ -20,13 +23,15 @@ public class Slot : MonoBehaviour
     public void Initialize(ModuleLibrary moduleLibrary, SubQuad_Cube subQuad_Cube, Material material)
     {
         this.subQuad_Cube = subQuad_Cube;
-        ResetPossibleModules(moduleLibrary);
+        this.subQuad_Cube.slot = this;
+        ResetSlot(moduleLibrary);
         this.material = material;
     }
 
-    public void ResetPossibleModules(ModuleLibrary moduleLibrary)
+    public void ResetSlot(ModuleLibrary moduleLibrary)
     {
-        possibleModules = moduleLibrary.GetModules(subQuad_Cube.bit);
+        possibleModules = moduleLibrary.GetModules(subQuad_Cube.bit).ConvertAll(x => x);
+        reset = true;
     }
 
     private void RotateModule(Mesh mesh, int rotation)
@@ -82,5 +87,11 @@ public class Slot : MonoBehaviour
         this.module.GetComponent<MeshRenderer>().material = material;
         this.module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
         this.module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
+    }
+
+    public void Collapse(int i)
+    {
+        possibleModules = new List<Module>() { possibleModules[i] };
+        reset = false;
     }
 }

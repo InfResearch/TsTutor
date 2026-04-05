@@ -88,6 +88,32 @@ public class Vertex
         mesh.triangles = meshTriangles.ToArray();
         return mesh;
     }
+
+    public void NeighborSubQuadCheck()
+    {
+        foreach (SubQuad subQuad_a in subQuads)
+        {
+            foreach (SubQuad subQuad_b in subQuads)
+            {
+                if (subQuad_a.b == subQuad_b.d)
+                {
+                    subQuad_a.neighbors[0] = subQuad_b;
+                    subQuad_a.neighborVertices.Add(subQuad_b, new Vertex[] { subQuad_a.b, subQuad_a.a });
+                    break;
+                }
+            }
+
+            foreach (SubQuad subQuad_b in subQuads)
+            {
+                if (subQuad_a.d == subQuad_b.b)
+                {
+                    subQuad_a.neighbors[3] = subQuad_b;
+                    subQuad_a.neighborVertices.Add(subQuad_b, new Vertex[] { subQuad_a.d, subQuad_a.a });
+                    break;
+                }
+            }
+        }
+    }
 }
 
 public class Coord

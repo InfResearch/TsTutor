@@ -6,4 +6,5 @@ public class WorldMaster : MonoBehaviour
 {
     public GridGenerator gridGenerator;
     public ColliderSystem colliderSystem;
+    public WaveFunctionCollapse waveFunctionCollapse;
 }

@@ -26,29 +26,35 @@ public class ModuleLibrary : ScriptableObject
         {
             Mesh mesh = child.GetComponent<MeshFilter>().sharedMesh;
             string name = child.name;
-            moduleLibrary[name].Add(new Module(name, mesh, 0, false));
-            if (!RotationEqualCheck(name))
+            string bit = name.Substring(0, 8);
+            string sockets;
+            if (name.Length == 8)
+                sockets = "aaaaaa";
+            else
+                sockets = name.Substring(9, 6);
+            moduleLibrary[bit].Add(new Module(name, mesh, 0, false));
+            if (!RotationEqualCheck(bit))
             {
-                moduleLibrary[RotateName(name, 1)].Add(new Module(RotateName(name, 1), mesh, 1, false));
-                if (!RotationTwiceEqualCheck(name))
+                moduleLibrary[RotateBit(bit, 1)].Add(new Module(RotateName(bit, sockets, 1), mesh, 1, false));
+                if (!RotationTwiceEqualCheck(bit))
                 {
-                    moduleLibrary[RotateName(name, 2)].Add(new Module(RotateName(name, 2), mesh, 2, false));
-                    moduleLibrary[RotateName(name, 3)].Add(new Module(RotateName(name, 3), mesh, 3, false));
-                    if (!FlipRotationEqualCheck(name))
+                    moduleLibrary[RotateBit(bit, 2)].Add(new Module(RotateName(bit, sockets, 2), mesh, 2, false));
+                    moduleLibrary[RotateBit(bit, 3)].Add(new Module(RotateName(bit, sockets, 3), mesh, 3, false));
+                    if (!FlipRotationEqualCheck(bit))
                     {
-                        moduleLibrary[FlipName(name)].Add(new Module(FlipName(name), mesh, 0, true));
-                        moduleLibrary[RotateName(FlipName(name), 1)].Add(new Module(RotateName(FlipName(name), 1), mesh, 1, true));
-                        moduleLibrary[RotateName(FlipName(name), 2)].Add(new Module(RotateName(FlipName(name), 2), mesh, 2, true));
-                        moduleLibrary[RotateName(FlipName(name), 3)].Add(new Module(RotateName(FlipName(name), 3), mesh, 3, true));
+                        moduleLibrary[FlipBit(bit)].Add(new Module(FlipName(bit, sockets), mesh, 0, true));
+                        moduleLibrary[RotateBit(FlipBit(bit), 1)].Add(new Module(RotateName(FlipName(bit, sockets).Substring(0, 8), FlipName(bit, sockets).Substring(9, 6), 1), mesh, 1, true));
+                        moduleLibrary[RotateBit(FlipBit(bit), 2)].Add(new Module(RotateName(FlipName(bit, sockets).Substring(0, 8), FlipName(bit, sockets).Substring(9, 6), 2), mesh, 2, true));
+                        moduleLibrary[RotateBit(FlipBit(bit), 3)].Add(new Module(RotateName(FlipName(bit, sockets).Substring(0, 8), FlipName(bit, sockets).Substring(9, 6), 3), mesh, 3, true));
                     }
                 }
             }
         }
     }
 
-    private string RotateName(string name, int count)
+    private string RotateBit(string bit, int count)
     {
-        string result = name;
+        string result = bit;
         for (int i = 0; i < count; i++)
         {
             result = result[3] + result.Substring(0, 3) + result[7] + result.Substring(4, 3);
@@ -57,33 +63,49 @@ public class ModuleLibrary : ScriptableObject
         return result;
     }
 
-    private string FlipName(string name)
+    private string RotateName(string bit, string sockets, int count)
     {
-        return name[3].ToString() + name[2] + name[1] + name[0] + name[7] + name[6] + name[5] + name[4];
+        string result = sockets;
+        for (int i = 0; i < count; i++)
+        {
+            result = result.Substring(3, 1) + result.Substring(0, 3) + result.Substring(4);
+        }
+
+        return RotateBit(bit, count) + "_" + result;
     }
 
-    public bool RotationEqualCheck(string name)
+    private string FlipBit(string bit)
     {
-        return name[0] == name[1] && name[1] == name[2] && name[2] == name[3] && name[4] == name[5] && name[5] == name[6] && name[6] == name[7];
+        return bit[3].ToString() + bit[2] + bit[1] + bit[0] + bit[7] + bit[6] + bit[5] + bit[4];
+    }
+    private string FlipName(string bit, string sockets)
+    {
+        string result = sockets;
+        result = result.Substring(2, 1) + result.Substring(1, 1) + result.Substring(0, 1) + result.Substring(3, 1) + result.Substring(4);
+        return FlipBit(bit) + "_" + result;
     }
 
-
-    public bool RotationTwiceEqualCheck(string name)
+    public bool RotationEqualCheck(string bit)
     {
-        return name[0] == name[2] && name[1] == name[3] && name[4] == name[6] && name[5] == name[7];
+        return bit[0] == bit[1] && bit[1] == bit[2] && bit[2] == bit[3] && bit[4] == bit[5] && bit[5] == bit[6] && bit[6] == bit[7];
     }
 
-    public bool FlipRotationEqualCheck(string name)
+    public bool RotationTwiceEqualCheck(string bit)
     {
-        string symmetry_vertical = name[3].ToString() + name[2] + name[1] + name[0] + name[7] + name[6] + name[5] + name[4];
-        string symmetry_horizontal = name[1].ToString() + name[0] + name[3] + name[2] + name[5] + name[4] + name[7] + name[6];
-        string symmetry_02 = name[0].ToString() + name[3] + name[2] + name[1] + name[4] + name[7] + name[6] + name[5];
-        string symmetry_13 = name[2].ToString() + name[1] + name[0] + name[3] + name[6] + name[5] + name[4] + name[7];
-        return name == symmetry_horizontal || name == symmetry_vertical || name == symmetry_02 || name == symmetry_13;
+        return bit[0] == bit[2] && bit[1] == bit[3] && bit[4] == bit[6] && bit[5] == bit[7];
     }
 
-    public List<Module> GetModules(string name)
+    public bool FlipRotationEqualCheck(string bit)
     {
-        return moduleLibrary.GetValueOrDefault(name);
+        string symmetry_vertical = bit[3].ToString() + bit[2] + bit[1] + bit[0] + bit[7] + bit[6] + bit[5] + bit[4];
+        string symmetry_horizontal = bit[1].ToString() + bit[0] + bit[3] + bit[2] + bit[5] + bit[4] + bit[7] + bit[6];
+        string symmetry_02 = bit[0].ToString() + bit[3] + bit[2] + bit[1] + bit[4] + bit[7] + bit[6] + bit[5];
+        string symmetry_13 = bit[2].ToString() + bit[1] + bit[0] + bit[3] + bit[6] + bit[5] + bit[4] + bit[7];
+        return bit == symmetry_horizontal || bit == symmetry_vertical || bit == symmetry_02 || bit == symmetry_13;
+    }
+
+    public List<Module> GetModules(string bit)
+    {
+        return moduleLibrary.GetValueOrDefault(bit);
     }
 }
