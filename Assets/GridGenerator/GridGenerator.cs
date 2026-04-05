@@ -108,6 +108,21 @@ public class GridGenerator : MonoBehaviour
         }
     }
 
+    public void ToggleSlot(Vertex_Y vertex_Y)
+    {
+        vertex_Y.isActive = !vertex_Y.isActive;
+        foreach (SubQuad_Cube subQuad_Cube in vertex_Y.subQuad_Cubes)
+        {
+            subQuad_Cube.UpdateBit();
+            UpdateSlot(subQuad_Cube);
+        }
+    }
+
+    public Grid GetGrid()
+    {
+        return grid;
+    }
+
     private void OnDrawGizmos()
     {
         if (grid != null)
@@ -172,28 +187,28 @@ public class GridGenerator : MonoBehaviour
             //     }
             // }
 
-            foreach (var subQuad in grid.subQuads)
-            {
-                foreach (var subQuad_Cube in subQuad.subQuad_Cubes)
-                {
-                    Gizmos.color = Color.gray;
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[0].worldPosition, subQuad_Cube.vertex_Ys[1].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[1].worldPosition, subQuad_Cube.vertex_Ys[2].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[2].worldPosition, subQuad_Cube.vertex_Ys[3].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[3].worldPosition, subQuad_Cube.vertex_Ys[0].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[4].worldPosition, subQuad_Cube.vertex_Ys[5].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[5].worldPosition, subQuad_Cube.vertex_Ys[6].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[6].worldPosition, subQuad_Cube.vertex_Ys[7].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[7].worldPosition, subQuad_Cube.vertex_Ys[4].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[0].worldPosition, subQuad_Cube.vertex_Ys[4].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[1].worldPosition, subQuad_Cube.vertex_Ys[5].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[2].worldPosition, subQuad_Cube.vertex_Ys[6].worldPosition);
-                    Gizmos.DrawLine(subQuad_Cube.vertex_Ys[3].worldPosition, subQuad_Cube.vertex_Ys[7].worldPosition);
-
-                    // GUI.color = Color.blue;
-                    // Handles.Label(subQuad_Cube.centerPosition, subQuad_Cube.bit);
-                }
-            }
+            // foreach (var subQuad in grid.subQuads)
+            // {
+            //     foreach (var subQuad_Cube in subQuad.subQuad_Cubes)
+            //     {
+            //         Gizmos.color = Color.gray;
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[0].worldPosition, subQuad_Cube.vertex_Ys[1].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[1].worldPosition, subQuad_Cube.vertex_Ys[2].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[2].worldPosition, subQuad_Cube.vertex_Ys[3].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[3].worldPosition, subQuad_Cube.vertex_Ys[0].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[4].worldPosition, subQuad_Cube.vertex_Ys[5].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[5].worldPosition, subQuad_Cube.vertex_Ys[6].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[6].worldPosition, subQuad_Cube.vertex_Ys[7].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[7].worldPosition, subQuad_Cube.vertex_Ys[4].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[0].worldPosition, subQuad_Cube.vertex_Ys[4].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[1].worldPosition, subQuad_Cube.vertex_Ys[5].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[2].worldPosition, subQuad_Cube.vertex_Ys[6].worldPosition);
+            //         Gizmos.DrawLine(subQuad_Cube.vertex_Ys[3].worldPosition, subQuad_Cube.vertex_Ys[7].worldPosition);
+            //
+            //         // GUI.color = Color.blue;
+            //         // Handles.Label(subQuad_Cube.centerPosition, subQuad_Cube.bit);
+            //     }
+            // }
         }
     }
 }

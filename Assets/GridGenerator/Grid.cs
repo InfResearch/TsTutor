@@ -57,6 +57,7 @@ public class Grid
 
         foreach (var vertex in vertices)
         {
+            vertex.index = vertices.IndexOf(vertex);
             vertex.BoundaryCheck();
             for (int i = 0; i < Grid.height + 1; i++)
             {

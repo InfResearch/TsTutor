@@ -41,6 +41,26 @@ public class SubQuad
     {
         return (a.currentPosition + b.currentPosition + c.currentPosition + d.currentPosition) / 4f;
     }
+
+    public Vector3 GetMid_ab()
+    {
+        return (a.currentPosition + b.currentPosition) / 2f;
+    }
+
+    public Vector3 GetMid_bc()
+    {
+        return (b.currentPosition + c.currentPosition) / 2f;
+    }
+
+    public Vector3 GetMid_cd()
+    {
+        return (c.currentPosition + d.currentPosition) / 2f;
+    }
+
+    public Vector3 GetMid_ad()
+    {
+        return (a.currentPosition + d.currentPosition) / 2f;
+    }
 }
 
 public class SubQuad_Cube
@@ -66,6 +86,11 @@ public class SubQuad_Cube
         vertex_Ys[5] = subQuad.b.vertex_Ys[y];
         vertex_Ys[6] = subQuad.c.vertex_Ys[y];
         vertex_Ys[7] = subQuad.d.vertex_Ys[y];
+
+        foreach (Vertex_Y vertex_Y in vertex_Ys)
+        {
+            vertex_Y.subQuad_Cubes.Add(this);
+        }
     }
 
     public void UpdateBit()

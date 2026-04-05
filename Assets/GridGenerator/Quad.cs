@@ -38,5 +38,22 @@ public class Quad
         SubQuad quad_b = new SubQuad(b, bc.mid, center, ab.mid, subquads);
         SubQuad quad_c = new SubQuad(c, cd.mid, center, bc.mid, subquads);
         SubQuad quad_d = new SubQuad(d, ad.mid, center, cd.mid, subquads);
+        a.subQuads.Add(quad_a);
+        b.subQuads.Add(quad_b);
+        c.subQuads.Add(quad_c);
+        d.subQuads.Add(quad_d);
+        
+        center.subQuads.Add(quad_a);
+        center.subQuads.Add(quad_b);
+        center.subQuads.Add(quad_c);
+        center.subQuads.Add(quad_d);
+        ab.mid.subQuads.Add(quad_a);
+        ab.mid.subQuads.Add(quad_b);
+        bc.mid.subQuads.Add(quad_b);
+        bc.mid.subQuads.Add(quad_c);
+        cd.mid.subQuads.Add(quad_c);
+        cd.mid.subQuads.Add(quad_d);
+        ad.mid.subQuads.Add(quad_d);
+        ad.mid.subQuads.Add(quad_a);
     }
 }

@@ -165,5 +165,18 @@ public class Triangle
         SubQuad quad_a = new SubQuad(a, ab.mid, center, ac.mid, subquads);
         SubQuad quad_b = new SubQuad(b, bc.mid, center, ab.mid, subquads);
         SubQuad quad_c = new SubQuad(c, ac.mid, center, bc.mid, subquads);
+        a.subQuads.Add(quad_a);
+        b.subQuads.Add(quad_b);
+        c.subQuads.Add(quad_c);
+        
+        center.subQuads.Add(quad_a);
+        center.subQuads.Add(quad_b);
+        center.subQuads.Add(quad_c);
+        ab.mid.subQuads.Add(quad_a);
+        ab.mid.subQuads.Add(quad_b);
+        bc.mid.subQuads.Add(quad_b);
+        bc.mid.subQuads.Add(quad_c);
+        ac.mid.subQuads.Add(quad_c);
+        ac.mid.subQuads.Add(quad_a);
     }
 }
